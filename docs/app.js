@@ -243,6 +243,6 @@ const groups=modelGroups.map(([title,rows])=>{
  return body;
 });
 tabs('#topics',choice=>{
- groups.forEach((body,i)=>{body.hidden=choice!==0&&choice!==i+1});
- $('#matrix-help').hidden=choice>1;
+ groups.forEach((body,i)=>{body.hidden=choice!==i});
+ $('#matrix-help').hidden=choice!==0;
 });
