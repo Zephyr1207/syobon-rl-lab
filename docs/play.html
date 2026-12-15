@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>遊戲遊玩 · 瑪莉喵 AI 實驗室 · Syobon RL Lab</title>
+
+<link rel="stylesheet" href="style.css?v=play1"></head>
+<body><header><nav><a class="logo" href="index.html#top"><svg viewBox="0 0 32 28" width="34" aria-hidden="true"><path fill="#79ffca" d="M2 2h4v3h4v3h12V5h4V2h4v20h-4v4H6v-4H2Z"/><path fill="#101223" d="M8 12h4v6H8zm12 0h4v6h-4zm-6 7h4v3h-4z"/></svg>SYOBON <span>RL LAB</span></a><a aria-current="page" href="play.html">遊戲遊玩</a><a href="index.html#compare">成績比較</a><a href="index.html#history">訓練紀錄</a><a href="https://github.com/Zephyr1207/syobon-rl-lab">GitHub ↗</a></nav></header>
+<main class="arcade">
+<div class="arena">
+  <canvas id="stage" width="480" height="420" aria-label="瑪莉喵第一關，可使用方向鍵與空白鍵操作"></canvas>
+  <div class="pad">
+    <button data-key="1" aria-label="向左">←</button><button data-key="2" aria-label="向右">→</button>
+    <button data-key="8" aria-label="向下">↓</button><button data-key="4">跳躍 ↑</button>
+  </div>
+</div>
+<div class="guide">
+  <small>STAGE 01　/　玩家挑戰</small>
+  <h1>換你來<em>闖關</em></h1>
+  <p id="status" role="status">正在載入 Python 遊戲，首次開啟需稍候…</p>
+  <div class="playbar"><button id="start" disabled>載入中…</button><button id="restart" disabled>重新開始</button></div>
+  <dl><dt>遊戲時間</dt><dd><b id="elapsed">0.00</b> 秒</dd>
+  <dt>最遠位置 X</dt><dd id="distance">55</dd><dt>死亡次數</dt><dd id="deaths">0</dd></dl>
+  <p>← → 移動　↓ 進水管　空白鍵或 ↑ 跳躍<br>P 暫停或繼續　R 重新開始</p>
+  <a href="index.html#top">觀看 AI 的通關路線 →</a>
+</div>
+<footer>第一關 · 無聲版　·　<a href="https://github.com/sakusaku3939/SyobonAction">SyobonAction ↗</a>　·　<a href="license.txt">遊戲授權</a></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script src="play.js"></script>
+</body></html>
