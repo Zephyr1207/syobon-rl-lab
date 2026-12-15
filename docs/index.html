@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>瑪莉喵 AI 實驗室 · Syobon RL Lab</title>
 <meta name="description" content="切換三種模型的最佳通關實錄，觀察 AI 如何越桿躲魚，比較 DQN 和示範學習的通關時間。">
-<link rel="stylesheet" href="style.css?v=runs3"></head>
+<link rel="stylesheet" href="style.css?v=matrix1"></head>
 <body><header><nav><a class="logo" href="#top"><svg viewBox="0 0 32 28" width="34" aria-hidden="true"><path fill="#79ffca" d="M2 2h4v3h4v3h12V5h4V2h4v20h-4v4H6v-4H2Z"/><path fill="#101223" d="M8 12h4v6H8zm12 0h4v6h-4zm-6 7h4v3h-4z"/></svg>SYOBON <span>RL LAB</span></a><a href="#compare">成績比較</a><a href="#history">訓練紀錄</a><a href="https://github.com/Zephyr1207/syobon-rl-lab">GitHub ↗</a></nav></header>
 <main id="top">
 <section><small>STAGE 01　/　最佳通關實錄</small>
@@ -18,7 +18,7 @@
 <div class="controls"><button id="play">▶ 播放</button><input id="seek" type="range" min="1" max="1583" value="1" aria-label="遊戲幀"><select id="rate" aria-label="播放速度"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select></div>
 <div id="jumps"></div></div>
 <p class="note">按鈕顯示各模型從起點到動畫結束的最佳時間。切換模型會從頭開始，軌跡圖背景為示意圖。每秒 60 幀，碰旗後由遊戲自動播放進屋動畫。</p></section>
-<section id="compare"><small>02　/　計時分析</small><h2>哪一種方法更快？</h2>
+<section id="compare"><small>02　/　計時分析</small><div class="comparison-heading"><h2>哪一種方法更快？</h2><a href="#model-table">查看完整比較表 ↓</a></div>
 <div id="modes"><button>碰旗</button><button>動畫結束</button></div><div id="bars"></div><p id="delta"></p>
 <div class="methods">
 <h3>三種模型有什麼差別？</h3>
@@ -32,9 +32,26 @@
 <p id="takeaway"></p>
 </div>
 <p class="note">時間依 Python 版每秒 60 幀換算。全程示範模型在四個測試種子都跑出相同路線，偏離路線後能否恢復仍待驗證。</p></section>
+<section id="model-table" aria-labelledby="matrix-heading">
+<small>02　/　模型比較</small>
+<h2 id="matrix-heading">三種模型完整比較表</h2>
+<p>組合 DQN 逐步選動作，衝刺混合模型會選一串動作的執行時機，全程示範則學習重現最快成功路線。</p>
+<div id="topics" role="group" aria-label="篩選比較項目">
+<button type="button">全部</button>
+<button type="button">實測成績</button>
+<button type="button">學習方式</button>
+<button type="button">動作與路線</button>
+<button type="button">網路架構</button>
+</div>
+<p class="note" id="matrix-help">點選成績可在上方播放器查看該幀。時間從起點算起，每秒 60 幀。</p>
+<table id="matrix" aria-labelledby="matrix-heading" aria-describedby="matrix-help">
+<thead><tr><th scope="col">比較項目</th><th scope="col">組合 DQN</th><th scope="col">衝刺混合模型</th><th scope="col">全程示範</th></tr></thead>
+</table>
+<p class="note">成績取自本站三支最佳通關實錄，僅比較 Python 模擬器內的成功路線。單次最快成績無法代表平均通關率。參數數量只計算推論用的網路權重與偏差。</p>
+</section>
 <section id="history"><small>03　/　批次資料</small><h2>訓練紀錄</h2>
 <div id="filters"><button>全部</button><button>演化式</button><button>DQN 與組合訓練</button></div>
 <p id="summary"></p><div class="scroll"><table><thead><tr><th>批次</th><th>方法</th><th>紀錄數</th><th>死亡</th><th>逾時</th></tr></thead><tbody></tbody></table></div>
 <p class="note">包含續訓、局部練習和評估。全程示範的候選路線另計。</p><a href="batches.csv" download>下載批次資料 ↓</a></section>
 <footer>Zephyr1207　·　<a href="https://github.com/sakusaku3939/SyobonAction">遊戲環境 SyobonAction ↗</a>　·　<a href="https://github.com/Zephyr1207/syobon-rl-lab/tree/main/speedrun">模型與原始碼 ↗</a>　·　<a href="license.txt">遊戲授權</a></footer></main>
-<script src="data.js"></script><script src="replays.js"></script><script src="app.js?v=runs3"></script></body></html>
+<script src="data.js"></script><script src="replays.js"></script><script src="app.js?v=matrix1"></script></body></html>

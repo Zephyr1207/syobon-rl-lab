@@ -107,7 +107,7 @@ tabs('#modes',i=>{
 tabs('#filters',i=>{
  const rows=batches.filter(r=>!i||r[0]===(i===1?'演化式':'DQN 與組合訓練'));
  $('#summary').textContent=rows.length+' 批，共 '+rows.reduce((s,r)=>s+Number(r[2]),0).toLocaleString('en-US')+' 筆紀錄';
- $('tbody').innerHTML=rows.map(([type,id,...nums])=>'<tr><td>'+id+'</td><td>'+type+'</td>'+nums.map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('');
+ $('#history tbody').innerHTML=rows.map(([type,id,...nums])=>'<tr><td>'+id+'</td><td>'+type+'</td>'+nums.map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('');
  $('.scroll').scrollTop=0
 });
 
@@ -164,4 +164,85 @@ tabs('#questions',i=>{
   };
   card.append(replay);
  });
+});
+
+// Each column follows the order of the three replay buttons.
+const modelGroups=[
+ ['實測成績',[
+  ['觸發白怪','white'],
+  ['觸發終點魚','fish'],
+  ['首次碰旗','flag'],
+  ['進入房屋','tower'],
+  ['完整通關','end'],
+  ['白怪到碰旗',...clips.map(({events:e})=>((e.flag-e.white)/60).toFixed(3)+' 秒')],
+  ['相較組合 DQN',...clips.map(({events:e},i)=>i?'快 '+((clips[0].events.end-e.end)/60).toFixed(3)+' 秒':'比較基準')]
+ ]],
+ ['學習方式',[
+  ['訓練目標','讓三段策略順利接力，完成整關後再縮短時間。','15 秒內觸發白怪，再盡快接上終點模型。','從重建的速通路線中選出最快成功示範，學會重現它。'],
+  ['核心方法','分段 DQN、示範學習與自動課程。','DQN 搭配路線搜尋與人工設計的巨集動作。','監督式模仿學習，也稱為行為克隆。'],
+  ['學習依據','根據遊戲回報估計動作價值，示範協助調整選擇。','依前進距離、耗時與通關結果評估動作組合。','根據示範標籤計算分類誤差，訓練時不更新 DQN。'],
+  ['示範範圍','樓梯與終點使用人工示範。','前段靠自行試跑，終點沿用受過示範訓練的網路。','從起點到碰旗都使用示範，共 28 個決策點。'],
+  ['怎麼找路','隨機探索並回放經驗，增加卡關路段的練習。','從存下的落點試不同跳法，再測試轉向與交接時機。','參考速通影片的路標，在模擬器試跑 22 條候選路線。'],
+  ['回報與更新','一般 DQN 用 8 步回報，示範訓練另加動作分數差距的要求。','衝刺段使用整條試跑路徑的回報，轉向與交接各評估一次選擇的結果。','使用交叉熵學習示範動作，通關時間用於挑選示範。']
+ ]],
+ ['動作與路線',[
+  ['基本決策','7 種按鍵操作，各按 1 或 8 幀，共 14 種選擇。','依路段選起跳延遲、轉向時機或銜接方案。終點有 14 種選擇。','每次預測一種按鍵及持續時間，共 19 種組合。'],
+  ['人工巨集動作','執行時逐步選短動作，示範會拆成短動作學習。','有。人先設計動作順序，模型再選各段的時機與距離。','人先重建示範，模型學習單次按鍵與時長，不選整套銜接方案。'],
+  ['前段助跑','前段網路反覆觀察狀態，決定要跑、跳或等待。','從 20 種助跑時長選一種，再向右跳到落地或路段結束。','根據狀態重現示範，例如開局向右跑 56 幀，再右跳 53 幀。'],
+  ['白怪與樓梯','到 X ≥ 3,224 時，樓梯網路接手並逐步調整。','從 256 組轉向時機選一組，再從 48 組交接方案中選一組。','在白怪附近向左 40 幀、右跳 62 幀，再向左 44 幀。'],
+  ['終點交接','X ≥ 3,391 且著地後切換到終點網路。實錄在第 1,487 幀完成交接。','完成煞車與助跑後沿用同一個終點網路。實錄在第 1,098 幀完成交接。','同一套網路負責到碰旗，沒有交接。'],
+  ['旗桿與落魚','終點網路用 92 幀完成最後一段，觸發魚後碰旗。','終點同樣用 92 幀。比組合 DQN 省下的 389 幀都在交接前。','最後右跳 44 幀、左跳 44 幀，從旗桿另一側折返碰旗。'],
+  ['碰旗後','遊戲自動播放 502 幀。','遊戲自動播放 502 幀。','遊戲自動播放 502 幀。']
+ ]],
+ ['網路架構',[
+  ['控制網路','3 套。前段、樓梯、終點。','4 套。衝刺、轉向、交接、終點。','1 套。全程使用同一個分類器。'],
+  ['輸入特徵','32 項，包含角色、地形、附近敵人與終點狀態。','前三套用 142 項，含 110 項位置編碼。終點用 32 項。','142 項，包含位置編碼。輸入先依示範資料標準化。'],
+  ['隱藏層','每套兩層，各 64 個神經元，使用 ReLU。','每套兩層，各 64 個神經元，使用 ReLU。','一層，128 個神經元，使用 tanh。'],
+  ['輸出層','每套輸出 14 個動作的 Q 值。','依序輸出 20、256、48、14 個選項的 Q 值。','輸出 19 個類別的分數，取最高分的按鍵與時長。'],
+  ['參數總數','21,546','68,178','20,608'],
+  ['模型檔案','combined.npz','full.npz','model.npz']
+ ]]
+];
+const matrix=$('#matrix');
+const groups=modelGroups.map(([title,rows])=>{
+ const body=matrix.createTBody();
+ const group=document.createElement('th');
+ group.colSpan=4;
+ group.scope='rowgroup';
+ group.textContent=title;
+ body.insertRow().append(group);
+ for(const [label,...values] of rows){
+  const row=body.insertRow();
+  const name=document.createElement('th');
+  name.scope='row';
+  name.textContent=label;
+  row.append(name);
+  clips.forEach((clip,j)=>{
+   const cell=row.insertCell();
+   if(values.length===3){
+    cell.textContent=values[j];
+    return;
+   }
+   const frame=clip.events[values[0]];
+   const button=document.createElement('button');
+   button.type='button';
+   const time=(frame/60).toFixed(3)+' 秒';
+   button.textContent=time;
+   button.setAttribute('aria-label','查看'+methods[j]+label+'的畫面，'+time);
+   const count=document.createElement('small');
+   count.textContent='第 '+frame.toLocaleString('en-US')+' 幀';
+   button.append(count);
+   button.onclick=()=>{
+    selectClip(j,frame,false);
+    $('#models').scrollIntoView({block:'start'});
+    $('#play').focus({preventScroll:true});
+   };
+   cell.append(button);
+  });
+ }
+ return body;
+});
+tabs('#topics',choice=>{
+ groups.forEach((body,i)=>{body.hidden=choice!==0&&choice!==i+1});
+ $('#matrix-help').hidden=choice>1;
 });
