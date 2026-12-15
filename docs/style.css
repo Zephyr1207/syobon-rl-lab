@@ -25,3 +25,14 @@
  #answers article{padding-top:10px;border-width:2px}
  .methods h3{font-size:23px}
 }
+
+#models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+#models button{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:17px;padding:14px 18px}
+#models small{font:600 16px Consolas,monospace;color:inherit;letter-spacing:0}
+#models button:focus-visible{outline:3px solid #ffdc65;outline-offset:3px}
+#total{color:inherit}
+@media(max-width:960px){
+ #models{gap:6px;margin:14px 0}
+ #models button{flex-direction:column;justify-content:center;font-size:clamp(13px,3.6vw,16px);padding:10px 1px}
+ #models small{font-size:14px}
+}

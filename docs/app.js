@@ -1,8 +1,14 @@
 'use strict';
 const $=s=>document.querySelector(s),canvas=$('#plot'),ctx=canvas.getContext('2d'),slider=$('#seek');
-const labels={right:'→ 向右',left:'← 向左',right_jump:'↗ 右跳',left_jump:'↖ 左跳',wait:'自動動畫'};
-const marks=[[1,'起點'],[815,'白怪'],[1038,'開始折返'],[1081,'碰旗'],[1326,'進屋'],[1583,'結束']];
-const video=$("video");let n=1055,playing=false,last,carry=0,w,h,back;
+const labels={right:'→ 向右',left:'← 向左',right_jump:'↗ 右跳',left_jump:'↖ 左跳',wait:'等待',jump:'↑ 跳躍',down:'↓ 向下'};
+const methods=['組合 DQN','衝刺混合模型','全程示範'];
+const clips=[
+ {src:'combined.mp4',...recordings.combined},
+ {src:'sprint.mp4',...recordings.sprint},
+ {src:'run.mp4',data:frames,events:{white:815,turn:1038,fish:1060,flag:1081,tower:1326,end:1583}}
+];
+const video=$('video'),buttons=[...$('#models').children];
+let n=1,w,h,back,samples,events,marks,active=-1,raf,pendingFrame=null;
 const X=x=>16+(w-32)*x/3800,Y=y=>h*(.12+.73*(y+65)/410);
 function background(){
  w=canvas.clientWidth;h=canvas.clientHeight;
@@ -23,38 +29,78 @@ function background(){
 function draw(){
  ctx.clearRect(0,0,w,h);ctx.drawImage(back,0,0,w,h);
  function line(end,color,width){
- ctx.beginPath();for(let i=0;i<end;i++)ctx.lineTo(X(frames[i][0]),Y(frames[i][1]));
+ ctx.beginPath();for(let i=0;i<end;i++)ctx.lineTo(X(samples[i][0]),Y(samples[i][1]));
  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke()}
- line(frames.length,'#ffffff79',2);line(n,'#74ffd0',3);
- let [x,y,key]=frames[n-1];ctx.beginPath();ctx.arc(X(x),Y(y),7,0,Math.PI*2);ctx.fillStyle='#ffdc65';ctx.fill();ctx.strokeStyle='#1c1d37';ctx.stroke();
- $('#time').textContent=(n/60).toFixed(3);$('#frame').textContent=n.toLocaleString('en-US');$('#key').textContent=labels[key];$('#x').textContent=x.toFixed(1);slider.value=n;
+ line(samples.length,'#ffffff79',2);line(n,'#74ffd0',3);
+ let [x,y,key]=samples[n-1];ctx.beginPath();ctx.arc(X(x),Y(y),7,0,Math.PI*2);ctx.fillStyle='#ffdc65';ctx.fill();ctx.strokeStyle='#1c1d37';ctx.stroke();
+ $('#time').textContent=(n/60).toFixed(3);$('#frame').textContent=n.toLocaleString('en-US');$('#key').textContent=n>events.flag?'自動動畫':labels[key];$('#x').textContent=x.toFixed(1);slider.value=n;
  [...$('#jumps').children].forEach((b,i)=>b.setAttribute('aria-pressed',n===marks[i][0]))
 }
-function toggle(on){playing=on;$('#play').textContent=on?'Ⅱ 暫停':n===1583?'↺ 重播':'▶ 播放'}
-function jump(i){video.pause();n=i;toggle(false);video.currentTime=(i-.5)/60;draw()}
+function toggle(on){$('#play').textContent=on?'Ⅱ 暫停':n===events.end?'↺ 重播':'▶ 播放'}
+function jump(i){
+ video.pause();cancelAnimationFrame(raf);
+ n=i;toggle(false);
+ pendingFrame=video.readyState<1?i:null;
+ if(pendingFrame===null)video.currentTime=(i-.5)/60;
+ draw();
+}
 function tick(){
  if(video.paused)return;
- const now=Math.min(1583,Math.floor(video.currentTime*60)+1);
+ const now=Math.min(events.end,Math.floor(video.currentTime*60)+1);
  if(n!==now){n=now;draw()}
- requestAnimationFrame(tick)
+ raf=requestAnimationFrame(tick);
 }
-video.onplay=()=>{toggle(true);requestAnimationFrame(tick)};
-video.onpause=()=>toggle(false);
-video.onended=()=>{n=1583;toggle(false);draw()};
-video.onloadedmetadata=()=>{if(!playing)video.currentTime=(n-.5)/60};
-$('#rate').onchange=()=>video.playbackRate=parseFloat($('#rate').value);
-video.onclick=$('#play').onclick=async()=>{
+video.onplaying=()=>{cancelAnimationFrame(raf);toggle(true);raf=requestAnimationFrame(tick)};
+video.onpause=()=>toggle(!video.paused);
+video.onended=()=>{if(video.ended){n=events.end;toggle(false);draw()}};
+video.onloadedmetadata=()=>{
+ if(pendingFrame!==null){
+  if(pendingFrame>1)video.currentTime=(pendingFrame-.5)/60;
+  pendingFrame=null;
+ }
+ video.playbackRate=parseFloat($('#rate').value);
+};
+$('#rate').onchange=()=>{video.defaultPlaybackRate=video.playbackRate=parseFloat($('#rate').value)};
+async function playClip(){
+ try{await video.play()}catch(e){if(e.name!=='AbortError')$('#play').textContent='重試播放'}
+}
+video.onclick=$('#play').onclick=()=>{
  if(!video.paused)return video.pause();
- if(n===1583)jump(1);
- try{await video.play()}catch(e){$('#play').textContent='重試播放'}
+ if(n===events.end)jump(1);
+ playClip();
 };
 slider.oninput=()=>jump(+slider.value);
-canvas.onclick=e=>{let i=0,best=Infinity;frames.forEach(([x,y],j)=>{let d=Math.hypot(X(x)-e.offsetX,Y(y)-e.offsetY);if(d<best){best=d;i=j}});jump(i+1)};
-for(let [i,label] of marks){let b=document.createElement('button');b.textContent=label+' '+(i===1?'':(i/60).toFixed(3)+'s');b.onclick=()=>jump(i);$('#jumps').append(b)}
-window.addEventListener('resize',background);background();if(video.readyState)video.onloadedmetadata();
+canvas.onclick=e=>{let i=0,best=Infinity;samples.forEach(([x,y],j)=>{let d=Math.hypot(X(x)-e.offsetX,Y(y)-e.offsetY);if(d<best){best=d;i=j}});jump(i+1)};
+function selectClip(index,start=1,resume=!video.paused){
+ const clip=clips[index];
+ video.pause();cancelAnimationFrame(raf);
+ samples=clip.data;events=clip.events;
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===index));
+ slider.max=events.end;
+ $('#total').textContent=events.end.toLocaleString('en-US');
+ video.setAttribute('aria-label',methods[index]+'最佳通關實錄');
+ marks=[[1,'起點'],[events.white,'白怪']];
+ if(events.turn)marks.push([events.turn,'開始折返']);
+ marks.push([events.fish,'觸發魚'],[events.flag,'碰旗'],[events.tower,'進屋'],[events.end,'結束']);
+ $('#jumps').replaceChildren(...marks.map(([i,label])=>{
+  const b=document.createElement('button');
+  b.textContent=i===1?label:label+' '+(i/60).toFixed(3)+'s';
+  b.onclick=()=>jump(i);
+  return b;
+ }));
+ if(video.getAttribute('src')!==clip.src){video.src=clip.src;video.load()}
+ active=index;
+ n=start;
+ if(!back)background();
+ jump(start);
+ if(resume)playClip();
+}
+buttons.forEach((b,i)=>b.onclick=()=>{if(i!==active)selectClip(i)});
+window.addEventListener('resize',background);
+selectClip(2);
 function tabs(id,fn){const bs=[...$(id).children];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(a=>a.setAttribute('aria-pressed',a===b));fn(i)});bs[0].click()}
 tabs('#modes',i=>{
- const rows=[['組合 DQN',1579,2081],['衝刺混合模型',1190,1692],['全程示範',1081,1583]];
+ const rows=clips.map(({events},j)=>[methods[j],events.flag,events.end]);
  $('#bars').innerHTML=rows.map(r=>'<div class="bar">'+r[0]+'<i style="width:'+r[i+1]/rows[0][i+1]*100+'%"></i><b>'+(r[i+1]/60).toFixed(3)+' 秒</b></div>').join('');
  $('#delta').textContent='以'+(i?'動畫結束':'首次碰旗')+'為準，全程示範比衝刺混合模型快 109 幀（1.817 秒），比組合 DQN 快 498 幀（8.300 秒）。'
 });
@@ -66,7 +112,6 @@ tabs('#filters',i=>{
 });
 
 // Keep the same model order as the timing chart for each comparison.
-const methods=['組合 DQN','衝刺混合模型','全程示範'];
 const comparisons=[
  [
   ['每一步都重新選','前段、樓梯和終點由三套網路接力。每次看角色和地形，從 14 種操作中選一種，例如向右跳 8 幀。'],
@@ -106,17 +151,17 @@ tabs('#questions',i=>{
  });
  $('#answers').replaceChildren(...cards);
  $('#takeaway').textContent=topic[3];
- if(i===1){
+ if(i===1)cards.forEach((card,j)=>{
   const replay=document.createElement('button');
   replay.textContent='以 0.25 倍速看白怪段落 ↑';
+  replay.setAttribute('aria-label',methods[j]+'慢速重播白怪段落');
   replay.onclick=()=>{
-   jump(815);
    $('#rate').value='0.25×';
    $('#rate').onchange();
-   $('.panel').scrollIntoView({block:'center'});
+   selectClip(j,clips[j].events.white,true);
+   $('#models').scrollIntoView({block:'start'});
    $('#play').focus({preventScroll:true});
-   $('#play').click();
   };
-  cards[2].append(replay);
- }
+  card.append(replay);
+ });
 });

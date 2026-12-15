@@ -1,19 +1,23 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>瑪莉喵 AI 實驗室 · Syobon RL Lab</title>
-<meta name="description" content="拖曳 1,583 幀實測軌跡，觀察 AI 如何越桿躲魚，比較 DQN 和示範學習的通關時間。">
-<link rel="stylesheet" href="style.css?v=compare1"></head>
+<meta name="description" content="切換三種模型的最佳通關實錄，觀察 AI 如何越桿躲魚，比較 DQN 和示範學習的通關時間。">
+<link rel="stylesheet" href="style.css?v=runs3"></head>
 <body><header><nav><a class="logo" href="#top"><svg viewBox="0 0 32 28" width="34" aria-hidden="true"><path fill="#79ffca" d="M2 2h4v3h4v3h12V5h4V2h4v20h-4v4H6v-4H2Z"/><path fill="#101223" d="M8 12h4v6H8zm12 0h4v6h-4zm-6 7h4v3h-4z"/></svg>SYOBON <span>RL LAB</span></a><a href="#compare">成績比較</a><a href="#history">訓練紀錄</a><a href="https://github.com/Zephyr1207/syobon-rl-lab">GitHub ↗</a></nav></header>
 <main id="top">
-<section><small>STAGE 01　/　全程示範學習</small>
+<section><small>STAGE 01　/　最佳通關實錄</small>
 <h1>瑪莉喵 AI <em>通關軌跡</em></h1>
-<p>模型先跳過旗桿，引出落魚，再折返碰旗。拖曳時間軸，看看它在哪一幀改變方向。</p>
+<div id="models" role="group" aria-label="選擇模型的最佳通關實錄">
+<button>組合 DQN<small>34.683 秒</small></button>
+<button>衝刺混合模型<small>28.200 秒</small></button>
+<button>全程示範<small>26.383 秒</small></button>
+</div>
 <div class="panel">
-<div class="split"><video muted playsinline preload="auto" src="run.mp4" aria-label="種子 43 的第一關通關實錄"></video><div class="right"><div class="readout"><div><label>播放時間</label><strong id="time"></strong> 秒</div><div><label>遊戲幀</label><b id="frame"></b> / 1,583</div><div><label>當前操作</label><b id="key"></b></div><div><label>水平位置 X</label><b id="x"></b></div></div>
+<div class="split"><video muted playsinline preload="auto" src="run.mp4" aria-label="種子 43 的第一關通關實錄"></video><div class="right"><div class="readout"><div><label>播放時間</label><strong id="time"></strong> 秒</div><div><label>遊戲幀</label><b id="frame"></b> / <span id="total"></span></div><div><label>當前操作</label><b id="key"></b></div><div><label>水平位置 X</label><b id="x"></b></div></div>
 <div class="track"><canvas id="plot" aria-label="模型逐幀位置圖，橫軸為關卡位置，縱軸為角色高度"></canvas></div></div></div>
-<div class="controls"><button id="play">▶ 播放</button><input id="seek" type="range" min="1" max="1583" value="1037" aria-label="遊戲幀"><select id="rate" aria-label="播放速度"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select></div>
+<div class="controls"><button id="play">▶ 播放</button><input id="seek" type="range" min="1" max="1583" value="1" aria-label="遊戲幀"><select id="rate" aria-label="播放速度"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select></div>
 <div id="jumps"></div></div>
-<p class="note">影片為模型實錄，軌跡圖背景為示意圖。每秒 60 幀，碰旗後由遊戲自動播放進屋動畫。</p></section>
+<p class="note">按鈕顯示各模型從起點到動畫結束的最佳時間。切換模型會從頭開始，軌跡圖背景為示意圖。每秒 60 幀，碰旗後由遊戲自動播放進屋動畫。</p></section>
 <section id="compare"><small>02　/　計時分析</small><h2>哪一種方法更快？</h2>
 <div id="modes"><button>碰旗</button><button>動畫結束</button></div><div id="bars"></div><p id="delta"></p>
 <div class="methods">
@@ -33,4 +37,4 @@
 <p id="summary"></p><div class="scroll"><table><thead><tr><th>批次</th><th>方法</th><th>紀錄數</th><th>死亡</th><th>逾時</th></tr></thead><tbody></tbody></table></div>
 <p class="note">包含續訓、局部練習和評估。全程示範的候選路線另計。</p><a href="batches.csv" download>下載批次資料 ↓</a></section>
 <footer>Zephyr1207　·　<a href="https://github.com/sakusaku3939/SyobonAction">遊戲環境 SyobonAction ↗</a>　·　<a href="https://github.com/Zephyr1207/syobon-rl-lab/tree/main/speedrun">模型與原始碼 ↗</a>　·　<a href="license.txt">遊戲授權</a></footer></main>
-<script src="data.js"></script><script src="app.js?v=compare1"></script></body></html>
+<script src="data.js"></script><script src="replays.js"></script><script src="app.js?v=runs3"></script></body></html>
