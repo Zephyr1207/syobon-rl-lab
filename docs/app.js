@@ -64,3 +64,59 @@ tabs('#filters',i=>{
  $('tbody').innerHTML=rows.map(([type,id,...nums])=>'<tr><td>'+id+'</td><td>'+type+'</td>'+nums.map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('');
  $('.scroll').scrollTop=0
 });
+
+// Keep the same model order as the timing chart for each comparison.
+const methods=['組合 DQN','衝刺混合模型','全程示範'];
+const comparisons=[
+ [
+  ['每一步都重新選','前段、樓梯和終點由三套網路接力。每次看角色和地形，從 14 種操作中選一種，例如向右跳 8 幀。'],
+  ['先選時機，再執行一串動作','四套網路分工。前段決定跑多久再跳，接近白怪時選擇轉向和助跑時機，最後交給終點網路。'],
+  ['模仿成功路線的按鍵','行為克隆模型從一條成功路線的 28 個決策點學習，看到當前狀態後，預測該按哪個鍵、按多久。'],
+  '同樣是一次跳躍，組合 DQN 會反覆選擇短動作，衝刺混合模型先選起跳時機，全程示範則模仿成功路線的操作。'
+ ],
+ [
+  ['樓梯網路逐步調整','到達 X = 3,224 時換樓梯網路接手，逐步選擇前進、跳躍或後退。抵達 X ≥ 3,391 並著地後，再換終點網路。'],
+  ['先煞車，再抓助跑距離','模型在 14.650 秒觸發白怪。銜接網路從 48 組方案選出一組，先向左 39 幀，再右跳 82 幀，落地後調整助跑。'],
+  ['照學到的節奏折返','模型在 13.583 秒觸發白怪。模型先向左移動，接著右跳 62 幀，再向左 44 幀，為越桿留出助跑距離。'],
+  '全程示範比衝刺混合模型早 64 幀觸發白怪。按下慢速播放鍵，觀察角色何時從向左移動改成向右跳。'
+ ],
+ [
+  ['樓梯與終點使用示範','這兩段除了從遊戲獎勵學習，也用示範動作引導模型，練習調整助跑、越桿和折返碰旗。'],
+  ['前段自己練，終點沿用','前段以 15 秒內觸發白怪為目標，自行試跑，沒有外部示範。後段沿用組合 DQN 已從示範學過的終點網路。'],
+  ['從起點一路模仿到碰旗','參考速通影片的路標，在模擬器中試出可行的按鍵與時機，再用最快成功路線訓練。碰旗後由遊戲接管。'],
+  '前兩種方法都會根據遊戲回報學習。全程示範用監督式學習預測動作，訓練時沒有更新 DQN。'
+ ],
+ [
+  ['24.783 秒交給終點網路','第 1,487 幀完成交接，再花 92 幀碰旗。從起點到碰旗共 26.317 秒。'],
+  ['提早 6.483 秒交接','第 1,098 幀交給同一套終點網路，同樣花 92 幀碰旗。省下的 389 幀都來自交接前的路段。'],
+  ['再省 1.817 秒','與衝刺混合模型相比，觸發白怪前少用 64 幀，白怪到碰旗再少用 45 幀，合計快 109 幀。'],
+  '三次成功紀錄從碰旗到動畫結束都用掉 502 幀，所以切換上方計時方式時，三者的時間差保持不變。'
+ ]
+];
+tabs('#questions',i=>{
+ const topic=comparisons[i];
+ const cards=methods.map((label,j)=>{
+  const article=document.createElement('article');
+  for(const [tag,value] of [['h4',label],['h5',topic[j][0]],['p',topic[j][1]]]){
+   const node=document.createElement(tag);
+   node.textContent=value;
+   article.append(node);
+  }
+  return article;
+ });
+ $('#answers').replaceChildren(...cards);
+ $('#takeaway').textContent=topic[3];
+ if(i===1){
+  const replay=document.createElement('button');
+  replay.textContent='以 0.25 倍速看白怪段落 ↑';
+  replay.onclick=()=>{
+   jump(815);
+   $('#rate').value='0.25×';
+   $('#rate').onchange();
+   $('.panel').scrollIntoView({block:'center'});
+   $('#play').focus({preventScroll:true});
+   $('#play').click();
+  };
+  cards[2].append(replay);
+ }
+});
