@@ -120,12 +120,6 @@ const comparisons=[
   '同樣是一次跳躍，組合 DQN 會反覆選擇短動作，衝刺混合模型先選起跳時機，全程示範則模仿成功路線的操作。'
  ],
  [
-  ['樓梯網路逐步調整','到達 X = 3,224 時換樓梯網路接手，逐步選擇前進、跳躍或後退。抵達 X ≥ 3,391 並著地後，再換終點網路。'],
-  ['先煞車，再抓助跑距離','模型在 14.650 秒觸發白怪。銜接網路從 48 組方案選出一組，先向左 39 幀，再右跳 82 幀，落地後調整助跑。'],
-  ['照學到的節奏折返','模型在 13.583 秒觸發白怪。模型先向左移動，接著右跳 62 幀，再向左 44 幀，為越桿留出助跑距離。'],
-  '全程示範比衝刺混合模型早 64 幀觸發白怪。按下慢速播放鍵，觀察角色何時從向左移動改成向右跳。'
- ],
- [
   ['樓梯與終點使用示範','這兩段除了從遊戲獎勵學習，也用示範動作引導模型，練習調整助跑、越桿和折返碰旗。'],
   ['前段自己練，終點沿用','前段以 15 秒內觸發白怪為目標，自行試跑，沒有外部示範。後段沿用組合 DQN 已從示範學過的終點網路。'],
   ['從起點一路模仿到碰旗','參考速通影片的路標，在模擬器中試出可行的按鍵與時機，再用最快成功路線訓練。碰旗後由遊戲接管。'],
@@ -151,19 +145,6 @@ tabs('#questions',i=>{
  });
  $('#answers').replaceChildren(...cards);
  $('#takeaway').textContent=topic[3];
- if(i===1)cards.forEach((card,j)=>{
-  const replay=document.createElement('button');
-  replay.textContent='以 0.25 倍速看白怪段落 ↑';
-  replay.setAttribute('aria-label',methods[j]+'慢速重播白怪段落');
-  replay.onclick=()=>{
-   $('#rate').value='0.25×';
-   $('#rate').onchange();
-   selectClip(j,clips[j].events.white,true);
-   $('#models').scrollIntoView({block:'start'});
-   $('#play').focus({preventScroll:true});
-  };
-  card.append(replay);
- });
 });
 
 // Each column follows the order of the three replay buttons.
