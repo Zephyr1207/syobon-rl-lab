@@ -1,0 +1,8 @@
+**/runs/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+.env
+dqn/checkpoints/near_goal/
+speedrun/checkpoints/near_goal/

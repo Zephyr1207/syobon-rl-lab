@@ -1,0 +1,66 @@
+'use strict';
+const $=s=>document.querySelector(s),canvas=$('#plot'),ctx=canvas.getContext('2d'),slider=$('#seek');
+const labels={right:'→ 向右',left:'← 向左',right_jump:'↗ 右跳',left_jump:'↖ 左跳',wait:'自動動畫'};
+const marks=[[1,'起點'],[815,'白怪'],[1038,'開始折返'],[1081,'碰旗'],[1326,'進屋'],[1583,'結束']];
+const video=$("video");let n=1055,playing=false,last,carry=0,w,h,back;
+const X=x=>16+(w-32)*x/3800,Y=y=>h*(.12+.73*(y+65)/410);
+function background(){
+ w=canvas.clientWidth;h=canvas.clientHeight;
+ const scale=devicePixelRatio||1;
+ canvas.width=w*scale;canvas.height=h*scale;ctx.scale(scale,scale);
+ function rect(x,y,a,b,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),a,b)}
+ for(let i=1;i<86;i++)rect(i*127%w,i*i*71%(h*.55),2,2,'#ffffff60');
+ for(const [a,b] of [[.12,.29],[.48,.17],[.7,.35]]){
+  const x=w*a,y=h*b;rect(x,y,56,7,'#bbb9fa55');rect(x+9,y-7,39,7,'#bbb9fa55');rect(x+16,y-14,15,7,'#bbb9fa55')
+ }
+ for(let l=0;l<2;l++)for(let x=0;x<w;x+=8){
+  let y=h*(.72+.13*l+.08*Math.sin(x/42+2*l)+.055*Math.cos(x/19));
+  rect(x,Math.floor(y/8)*8,8,h,l?'#303768':'#474a82')
+ }
+ for(let x=0;x<=3500;x+=500){rect(X(x),0,1,h,'#ffffff19');ctx.font='12px monospace';ctx.fillStyle='#ced7ff';if(w>600||x%1000===0)ctx.fillText(x,X(x),h-9)}
+ back=document.createElement('canvas');back.width=canvas.width;back.height=canvas.height;back.getContext('2d').drawImage(canvas,0,0);draw()
+}
+function draw(){
+ ctx.clearRect(0,0,w,h);ctx.drawImage(back,0,0,w,h);
+ function line(end,color,width){
+ ctx.beginPath();for(let i=0;i<end;i++)ctx.lineTo(X(frames[i][0]),Y(frames[i][1]));
+ ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke()}
+ line(frames.length,'#ffffff79',2);line(n,'#74ffd0',3);
+ let [x,y,key]=frames[n-1];ctx.beginPath();ctx.arc(X(x),Y(y),7,0,Math.PI*2);ctx.fillStyle='#ffdc65';ctx.fill();ctx.strokeStyle='#1c1d37';ctx.stroke();
+ $('#time').textContent=(n/60).toFixed(3);$('#frame').textContent=n.toLocaleString('en-US');$('#key').textContent=labels[key];$('#x').textContent=x.toFixed(1);slider.value=n;
+ [...$('#jumps').children].forEach((b,i)=>b.setAttribute('aria-pressed',n===marks[i][0]))
+}
+function toggle(on){playing=on;$('#play').textContent=on?'Ⅱ 暫停':n===1583?'↺ 重播':'▶ 播放'}
+function jump(i){video.pause();n=i;toggle(false);video.currentTime=(i-.5)/60;draw()}
+function tick(){
+ if(video.paused)return;
+ const now=Math.min(1583,Math.floor(video.currentTime*60)+1);
+ if(n!==now){n=now;draw()}
+ requestAnimationFrame(tick)
+}
+video.onplay=()=>{toggle(true);requestAnimationFrame(tick)};
+video.onpause=()=>toggle(false);
+video.onended=()=>{n=1583;toggle(false);draw()};
+video.onloadedmetadata=()=>{if(!playing)video.currentTime=(n-.5)/60};
+$('#rate').onchange=()=>video.playbackRate=parseFloat($('#rate').value);
+video.onclick=$('#play').onclick=async()=>{
+ if(!video.paused)return video.pause();
+ if(n===1583)jump(1);
+ try{await video.play()}catch(e){$('#play').textContent='重試播放'}
+};
+slider.oninput=()=>jump(+slider.value);
+canvas.onclick=e=>{let i=0,best=Infinity;frames.forEach(([x,y],j)=>{let d=Math.hypot(X(x)-e.offsetX,Y(y)-e.offsetY);if(d<best){best=d;i=j}});jump(i+1)};
+for(let [i,label] of marks){let b=document.createElement('button');b.textContent=label+' '+(i===1?'':(i/60).toFixed(3)+'s');b.onclick=()=>jump(i);$('#jumps').append(b)}
+window.addEventListener('resize',background);background();if(video.readyState)video.onloadedmetadata();
+function tabs(id,fn){const bs=[...$(id).children];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(a=>a.setAttribute('aria-pressed',a===b));fn(i)});bs[0].click()}
+tabs('#modes',i=>{
+ const rows=[['組合 DQN',1579,2081],['衝刺混合模型',1190,1692],['全程示範',1081,1583]];
+ $('#bars').innerHTML=rows.map(r=>'<div class="bar">'+r[0]+'<i style="width:'+r[i+1]/rows[0][i+1]*100+'%"></i><b>'+(r[i+1]/60).toFixed(3)+' 秒</b></div>').join('');
+ $('#delta').textContent='以'+(i?'動畫結束':'首次碰旗')+'為準，全程示範比衝刺混合模型快 109 幀（1.817 秒），比組合 DQN 快 498 幀（8.300 秒）。'
+});
+tabs('#filters',i=>{
+ const rows=batches.filter(r=>!i||r[0]===(i===1?'演化式':'DQN 與組合訓練'));
+ $('#summary').textContent=rows.length+' 批，共 '+rows.reduce((s,r)=>s+Number(r[2]),0).toLocaleString('en-US')+' 筆紀錄';
+ $('tbody').innerHTML=rows.map(([type,id,...nums])=>'<tr><td>'+id+'</td><td>'+type+'</td>'+nums.map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('');
+ $('.scroll').scrollTop=0
+});

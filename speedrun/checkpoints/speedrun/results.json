@@ -1,0 +1,45 @@
+{
+  "model": "model.npz",
+  "runs": [
+    {
+      "seed": 43,
+      "status": "clear",
+      "white": 815,
+      "flag": 1081,
+      "tower": 1326,
+      "end": 1583,
+      "flag_seconds": 18.016666666666666,
+      "below_reference": false
+    },
+    {
+      "seed": 101,
+      "status": "clear",
+      "white": 815,
+      "flag": 1081,
+      "tower": 1326,
+      "end": 1583,
+      "flag_seconds": 18.016666666666666,
+      "below_reference": false
+    },
+    {
+      "seed": 202,
+      "status": "clear",
+      "white": 815,
+      "flag": 1081,
+      "tower": 1326,
+      "end": 1583,
+      "flag_seconds": 18.016666666666666,
+      "below_reference": false
+    },
+    {
+      "seed": 303,
+      "status": "clear",
+      "white": 815,
+      "flag": 1081,
+      "tower": 1326,
+      "end": 1583,
+      "flag_seconds": 18.016666666666666,
+      "below_reference": false
+    }
+  ]
+}

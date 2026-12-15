@@ -1,0 +1,18 @@
+{
+  "episodes": 2000,
+  "until_clear": false,
+  "max_steps": 500,
+  "frames": 8,
+  "seed": 42,
+  "visible": false,
+  "headless": true,
+  "workers": 4,
+  "solutions": 4,
+  "replay": null,
+  "resume": null,
+  "test_run": false,
+  "no_record": false,
+  "record_every": 12,
+  "video_fps": 30,
+  "reward_version": "grounded_v1"
+}

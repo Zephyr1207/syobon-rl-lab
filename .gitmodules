@@ -1,0 +1,9 @@
+[submodule "evolution"]
+	path = evolution/game
+	url = https://github.com/sakusaku3939/SyobonAction.git
+[submodule "dqn"]
+	path = dqn/game
+	url = https://github.com/sakusaku3939/SyobonAction.git
+[submodule "speedrun"]
+	path = speedrun/game
+	url = https://github.com/sakusaku3939/SyobonAction.git

@@ -1,0 +1,64 @@
+diff --git a/Block.py b/Block.py
+index d74d831..f0343b0 100644
+--- a/Block.py
++++ b/Block.py
+@@ -114,33 +114,29 @@ class Break(AbstractBlock):
+ 
+ # 乗ると落ちるブロック
+ class RideFall(AbstractBlock):
+-    def __init__(self):
++    def __init__(self, contact):
+         super().__init__()
+         self.player = Stage.player_object
+         self.y = self.y_speed = 0
+         self.block_list = []
+ 
+-        start_x = end_x = 0
+-
+-        # プレイヤーに近いブロックグループを落下させる
++        # Scrolling can remove the start tile. Use the actual collision to
++        # identify the group even when only its trailing tiles remain.
+         for block in [b for b in Stage.block_object_list if b.data == 8.1]:
+             if block.group == 'start':
+-                start_x = block.rect.left - block.width
++                if contact in self.block_list:
++                    break
++                self.block_list.clear()
++            self.block_list.append(block)
+             if block.group == 'end':
+-                end_x = block.rect.left + 3
+-
+-            if start_x != 0:
+-                self.block_list.append(block)
+-
+-            if end_x != 0:
+-                if start_x < self.player.rect.left < end_x:
+-                    self.player.y = self.block_list[0].rect.top - self.player.height
+-                    self.player.y_speed = 0
++                if contact in self.block_list:
+                     break
+-                else:
+-                    start_x = end_x = 0
+-                    self.block_list = []
++                self.block_list.clear()
+ 
++        if contact not in self.block_list:
++            self.block_list = [contact]
++        self.player.y = self.block_list[0].rect.top - self.player.height
++        self.player.y_speed = 0
+         for block in self.block_list:
+             block.isAnimation = True
+ 
+diff --git a/Player.py b/Player.py
+index d70dac9..e9e177c 100644
+--- a/Player.py
++++ b/Player.py
+@@ -583,7 +583,7 @@ class Player:
+ 
+             # 乗ると落ちる足場ブロック
+             if direction == 'BOTTOM' and block.data == 8.1 and not block.isAnimation:
+-                add_block(Block.RideFall())
++                add_block(Block.RideFall(block))
+ 
+             # ビームの当たり判定
+             if block.name == 'beam' and not block.isHide and self.player.y + self.player.height > block.y + 25:
