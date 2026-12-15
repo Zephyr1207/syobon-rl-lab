@@ -18,7 +18,7 @@
 <div class="controls"><button id="play">▶ 播放</button><input id="seek" type="range" min="1" max="1583" value="1" aria-label="遊戲幀"><select id="rate" aria-label="播放速度"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select></div>
 <div id="jumps"></div></div>
 <p class="note">按鈕顯示各模型從起點到動畫結束的最佳時間。切換模型會從頭開始，軌跡圖背景為示意圖。每秒 60 幀，碰旗後由遊戲自動播放進屋動畫。</p></section>
-<section id="compare"><small>02　/　計時分析</small><div class="comparison-heading"><h2>哪一種方法更快？</h2><a href="#model-table">查看完整比較表 ↓</a></div>
+<section id="compare"><small>02　/　計時分析</small><div class="comparison-heading"><h2>哪一種方法更快？</h2></div>
 <div id="modes"><button>碰旗</button><button>動畫結束</button></div><div id="bars"></div><p id="delta"></p>
 <div class="methods">
 <h3>三種模型有什麼差別？</h3>
@@ -52,6 +52,6 @@
 <section id="history"><small>03　/　批次資料</small><h2>訓練紀錄</h2>
 <div id="filters"><button>全部</button><button>演化式</button><button>DQN 與組合訓練</button></div>
 <p id="summary"></p><div class="scroll"><table><thead><tr><th>批次</th><th>方法</th><th>紀錄數</th><th>死亡</th><th>逾時</th></tr></thead><tbody></tbody></table></div>
-<p class="note">包含續訓、局部練習和評估。全程示範的候選路線另計。</p><a href="batches.csv" download>下載批次資料 ↓</a></section>
+</section>
 <footer>Zephyr1207　·　<a href="https://github.com/sakusaku3939/SyobonAction">遊戲環境 SyobonAction ↗</a>　·　<a href="https://github.com/Zephyr1207/syobon-rl-lab/tree/main/speedrun">模型與原始碼 ↗</a>　·　<a href="license.txt">遊戲授權</a></footer></main>
 <script src="data.js"></script><script src="replays.js"></script><script src="app.js?v=matrix1"></script></body></html>
