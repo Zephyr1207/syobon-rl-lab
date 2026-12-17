@@ -111,7 +111,7 @@ $('start').onclick=()=>start();
 $('restart').onclick=()=>start(true);
 const keys={ArrowLeft:1,KeyA:1,ArrowRight:2,KeyD:2,ArrowUp:4,KeyW:4,KeyZ:4,Space:4,ArrowDown:8,KeyS:8};
 window.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(document.querySelector('dialog[open]') || e.metaKey||e.ctrlKey||e.altKey) return;
   if(e.code==='KeyR'||e.code==='KeyP') {if(!e.repeat) start(e.code==='KeyR');return;}
   if(!keys[e.code]) return;
   if(e.code==='Space' && state!=='running' && e.target.tagName==='BUTTON') return;
@@ -133,6 +133,7 @@ for(const el of document.querySelectorAll('[data-key]')) {
   };
 }
 function pause(){ if(state==='running') show('paused'); }
+document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('button'))pause();});
 window.addEventListener('blur',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
 requestAnimationFrame(frame);

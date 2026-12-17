@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "瑪莉喵 AI 實驗室",
+  "short_name": "瑪莉喵 AI",
+  "description": "挑戰瑪莉喵第一關，觀看三種 AI 的通關實錄並比較訓練成果。",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0c0f1c",
+  "background_color": "#0c0f1c",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"遊玩第一關","url":"./play.html","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"}]}
+  ]
+}
